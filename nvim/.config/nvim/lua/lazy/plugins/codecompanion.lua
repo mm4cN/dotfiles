@@ -64,10 +64,10 @@ return {
 
               run_command = {
                 opts = {
-                  allowed_in_yolo_mode = false,
+                  protect = false,
                   require_approval_before = true,
                   require_cmd_approval = true,
-                  judge_in_yolo_mode = false,
+                  judge = false,
                   timeout = 300000,
                 },
               },
