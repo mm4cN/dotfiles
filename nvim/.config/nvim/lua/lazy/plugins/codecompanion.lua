@@ -1,7 +1,7 @@
 local function copilot()
   return {
     name = "copilot",
-    model = "claude-haiku-4.5",
+    model = "claude-sonnet-5.5",
   }
 end
 
@@ -61,6 +61,18 @@ return {
               },
 
               get_diagnostics = {},
+
+              knowledge_base = {
+                description = "Read or save the opt-in knowledge archive. When answering from it, inspect the index first, read only relevant entries, name their paths, and do not search project files unless explicitly asked.",
+                path = "ai.codecompanion.tools.knowledge_base",
+                opts = {
+                  root = "~/.ai-knowledge",
+                  protect = true,
+                  require_approval_before = function(tool)
+                    return tool.args.operation == "save"
+                  end,
+                },
+              },
 
               run_command = {
                 opts = {
@@ -153,7 +165,7 @@ return {
                   .. "/codecompanion-history",
               title_generation_opts = {
                 adapter = "copilot",
-                model = "claude-haiku-4.5",
+                model = "claude-haiku-5.5",
                 refresh_every_n_prompts = 0,
                 max_refreshes = 3,
 
@@ -167,7 +179,7 @@ return {
                 browse_summaries_keymap = "gbs",
                 generation_opts = {
                   adapter = "copilot",
-                  model = "claude-haiku-4.5",
+                  model = "claude-haiku-5.5",
                   context_size = 90000,
                   include_references = true,
                   include_tool_outputs = true,

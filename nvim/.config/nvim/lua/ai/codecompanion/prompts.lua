@@ -73,6 +73,61 @@ Do not invent project facts.
     }
   end
 
+  library["Learn"] = {
+    interaction = "chat",
+    description = "Curate durable knowledge from the current work",
+    opts = {
+      alias = "learn",
+      auto_submit = true,
+      is_slash_cmd = true,
+    },
+    tools = {
+      "agent_skills",
+      "knowledge_base",
+      "file_search",
+      "grep_search",
+      "read_file",
+      "run_command",
+    },
+    prompts = {
+      {
+        role = "user",
+        content = [[
+#{skill:knowledge-curator}
+
+Curate durable knowledge from the work completed in this conversation.
+Follow the loaded skill and use the knowledge_base tool for the archive.
+Do not load unrelated knowledge and do not write outside ~/.ai-knowledge.
+]],
+      },
+    },
+  }
+
+  library["Recall knowledge"] = {
+    interaction = "chat",
+    description = "Answer a question only from the opt-in knowledge base",
+    opts = {
+      alias = "recall",
+      auto_submit = false,
+      is_slash_cmd = true,
+    },
+    tools = {
+      "knowledge_base",
+    },
+    prompts = {
+      {
+        role = "user",
+        content = [[
+Answer the question below using only the opt-in knowledge base.
+Inspect its index first, then read only the relevant entries.
+Do not search or read the project repository unless I explicitly ask you to.
+Name the knowledge entries used. If the archive does not contain the answer, say so.
+
+Question: ]],
+      },
+    },
+  }
+
   return library
 end
 
