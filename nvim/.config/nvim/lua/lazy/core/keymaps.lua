@@ -1,4 +1,4 @@
-lcal function map(mode, lhs, rhs, desc, opts)
+local function map(mode, lhs, rhs, desc, opts)
   vim.keymap.set(
     mode,
     lhs,
