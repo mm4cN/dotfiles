@@ -1,4 +1,4 @@
-local function map(mode, lhs, rhs, desc, opts)
+lcal function map(mode, lhs, rhs, desc, opts)
   vim.keymap.set(
     mode,
     lhs,
@@ -503,11 +503,11 @@ local function toggle_telescope(harpoon_files)
     sorter = conf.generic_sorter({}),
   }):find()
 end
-map("n", "<leader>a", function() harpoon:list():add() end)
-map("n", "<leader>d", function() harpoon:list():remove() end)
-map("n", "<leader>e", function() toggle_telescope(harpoon:list()) end, "Open harpoon window")
-map("n", "<leader>P", function() harpoon:list():prev() end)
-map("n", "<leader>N", function() harpoon:list():next() end)
+map("n", "<leader>ha", function() harpoon:list():add() end)
+map("n", "<leader>hd", function() harpoon:list():remove() end)
+map("n", "<leader>he", function() toggle_telescope(harpoon:list()) end, "Open harpoon window")
+map("n", "<leader>hP", function() harpoon:list():prev() end)
+map("n", "<leader>hN", function() harpoon:list():next() end)
 
 map('n', '<C-j>', ':MoveLine(1)<CR>', "Move line down")
 map('n', '<C-k>', ':MoveLine(-1)<CR>', "Move line up")
