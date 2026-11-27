@@ -233,10 +233,6 @@ in
     # Measurements
     hyperfine
 
-    # General programming
-    # bear
-    # ccache
-
     # Utilities
     nixd
     nixfmt
@@ -245,7 +241,8 @@ in
 
   home.file.".config/nvim".source = ./nvim/.config/nvim;
   home.file.".config/wezterm".source = ./wezterm/.config/wezterm;
+  home.file.".config/herdr/config.toml".source = ./herdr/.config/herdr/config.toml;
   home.file.".tmux.conf".source = ./tmux/.tmux.conf;
-  home.file.".copilot/mcp-config.json".source = ./copilot/.copilot/mcp-config.json;
   home.file.".local/share/nvim/agent-skills".source = ./agent-skills;
+  home.sessionVariables.CLAUDE_CODE_CERT_STORE = "bundled,system";
 }

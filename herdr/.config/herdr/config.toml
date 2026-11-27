@@ -1,0 +1,46 @@
+onboarding = false
+
+[theme]
+name = "rose-pine"
+
+[terminal]
+default_shell = "/bin/zsh"
+new_cwd = "follow"
+
+[keys]
+prefix = "ctrl+space"
+
+new_tab = "prefix+c"
+split_vertical = "prefix+percent"
+split_horizontal = "prefix+double_quote"
+
+focus_pane_left = "prefix+left"
+focus_pane_down = "prefix+down"
+focus_pane_up = "prefix+up"
+focus_pane_right = "prefix+right"
+
+resize_pane_left = "prefix+h"
+resize_pane_down = "prefix+j"
+resize_pane_up = "prefix+k"
+resize_pane_right = "prefix+l"
+
+detach = "prefix+d"
+rename_tab = "prefix+comma"
+
+[ui]
+mouse_capture = true
+copy_on_select = true
+tab_bar_position = "top"
+prompt_new_tab_name = false
+pane_gaps = false
+pane_outer_borders = false
+status_indicators = "symbols"
+
+[ui.toast]
+delivery = "herdr"
+
+[session]
+resume_agents_on_restore = true
+
+[experimental]
+pane_history = true

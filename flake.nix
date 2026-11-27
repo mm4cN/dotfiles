@@ -11,6 +11,9 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    herdr = {
+      url = "github:herdrdev/herdr/v0.9.5";
+    };
   };
 
   outputs = {
@@ -61,11 +64,16 @@
           username = "marekmacznik";
           homeDirectory = "/Users/marekmacznik";
           extraModules = [
+            (import ./herdr.nix {
+              herdr = inputs.herdr;
+            })
+
             ({pkgs, ...}: {home.packages = [ 
-              pkgs.python313 
-              pkgs.cmake 
-              pkgs.claude-code 
-              pkgs.codex 
+              pkgs.python313
+              pkgs.cmake
+              pkgs.claude-code
+              pkgs.codex
+              pkgs.github-copilot-cli
               ]; 
             })
           ];
