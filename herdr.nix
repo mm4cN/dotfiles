@@ -15,12 +15,17 @@ let
   skills = {
     herdr = herdrSkill;
     multiagent = ./agent-skills/multiagent;
+    code-review = ./agent-skills/code-review;
+    exploration = ./agent-skills/exploration;
+    implementation-planning = ./agent-skills/implementation-planning;
+    knowledge-curator = ./agent-skills/knowledge-curator;
   };
 
   skillTargets = [
     ".claude/skills"
     ".agents/skills"
     ".copilot/skills"
+    ".codex/skills"
   ];
 
   skillFiles = builtins.listToAttrs (
