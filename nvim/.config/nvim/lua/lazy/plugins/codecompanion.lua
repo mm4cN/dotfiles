@@ -5,17 +5,68 @@ local function copilot()
   }
 end
 
+local function skill_dirs()
+  local dirs = {
+    vim.fn.stdpath("data") .. "/agent-skills",
+    "~/.config/codecompanion/skills",
+  }
+
+  local cwd = vim.fs.normalize(vim.fn.getcwd())
+  local root = vim.fs.root(cwd, ".git") or cwd
+  local levels = {}
+  for dir in vim.fs.parents(cwd .. "/x") do
+    table.insert(levels, 1, dir)
+    if dir == root then
+      break
+    end
+  end
+
+  for _, level in ipairs(levels) do
+    for _, sub in ipairs({
+      ".agents/skills",
+      ".github/skills",
+      ".copilot/skills",
+      ".codex/skills",
+      ".claude/skills",
+      ".codecompanion/skills",
+      ".skills",
+    }) do
+      table.insert(dirs, level .. "/" .. sub)
+    end
+  end
+
+  local seen, unique = {}, {}
+  for i = #dirs, 1, -1 do
+    local dir = vim.fs.abspath(vim.fs.normalize(dirs[i]))
+    if not seen[dir] then
+      seen[dir] = true
+      table.insert(unique, 1, dir)
+    end
+  end
+  return unique
+end
+
+local function refresh_skill_dirs()
+  require("codecompanion.config").skills.dirs = skill_dirs()
+end
+
+local function all_skill_names()
+  refresh_skill_dirs()
+  return vim.tbl_map(function(skill)
+    return skill.name
+  end, require("codecompanion.skills").list())
+end
+
 return {
   {
     "olimorris/codecompanion.nvim",
-    version = "^19.0.0",
+    version = "^20.4.0",
     event = "VeryLazy",
 
     dependencies = {
       "nvim-lua/plenary.nvim",
       "nvim-treesitter/nvim-treesitter",
       "ravitemer/codecompanion-history.nvim",
-      "cairijun/codecompanion-agentskills.nvim",
       {
         "bahaaza/mcphub.nvim",
         name = "mcphub.nvim",
@@ -63,7 +114,8 @@ return {
               get_diagnostics = {},
 
               knowledge_base = {
-                description = "Read or save the opt-in knowledge archive. When answering from it, inspect the index first, read only relevant entries, name their paths, and do not search project files unless explicitly asked.",
+                description = "Read or save the opt-in knowledge archive. When answering from it, inspect the index first, "
+                  .. "read only relevant entries, name their paths, and do not search project files unless explicitly asked.",
                 path = "ai.codecompanion.tools.knowledge_base",
                 opts = {
                   root = "~/.ai-knowledge",
@@ -92,11 +144,8 @@ return {
                   "get_changed_files",
                   "get_diagnostics",
                   "run_command",
-                  "agent_skills",
                 },
 
-                auto_submit_success = true,
-                auto_submit_errors = true,
                 notify_on_approval = true,
               },
             },
@@ -124,19 +173,27 @@ return {
               { path = "~/.claude/CLAUDE.md", parser = "claude" },
             },
           },
+
+          opts = {
+            -- v20 sends the `default` rules with every inline prompt; keep
+            -- inline rule-free as before.
+            inline = {
+              autoload = {},
+            },
+          },
+        },
+
+        skills = {
+          dirs = skill_dirs(),
+
+          opts = {
+            chat = {
+              autoload = all_skill_names,
+            },
+          },
         },
 
         extensions = {
-          agentskills = {
-            opts = {
-              disable_demo_skill = true,
-              paths = {
-                { vim.fn.stdpath('data') .. "/agent-skills", recursive = true },
-                { ".skills",                                 recursive = true },
-              },
-            },
-          },
-
           mcphub = {
             callback = "mcphub.extensions.codecompanion",
             opts = {
@@ -202,8 +259,10 @@ return {
         display = {
           action_palette = {
             provider = "telescope",
-            title = " CodeCompanion actions ",
-            show_action_kind = true,
+
+            opts = {
+              title = " CodeCompanion actions ",
+            },
           },
 
           chat = {
@@ -247,6 +306,11 @@ return {
 
     config = function(_, opts)
       require("codecompanion").setup(opts)
+
+      vim.api.nvim_create_autocmd("DirChanged", {
+        group = vim.api.nvim_create_augroup("mm4cn.codecompanion.skills", { clear = true }),
+        callback = refresh_skill_dirs,
+      })
 
       local ok, progress = pcall(require, "fidget.progress")
       if not ok then

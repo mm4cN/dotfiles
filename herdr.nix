@@ -28,6 +28,15 @@ let
     ".codex/skills"
   ];
 
+  nvimSkills = pkgs.linkFarm "nvim-agent-skills" (
+    pkgs.lib.mapAttrsToList
+      (name: source: {
+        inherit name;
+        path = source;
+      })
+      skills
+  );
+
   skillFiles = builtins.listToAttrs (
     pkgs.lib.concatMap
       (target:
@@ -45,5 +54,7 @@ in {
     herdrPkg
   ];
 
-  home.file = skillFiles;
+  home.file = skillFiles // {
+    ".local/share/nvim/agent-skills".source = nvimSkills;
+  };
 }

@@ -2,6 +2,33 @@ local M = {}
 
 local prompt_dir = vim.fn.stdpath("config") .. "/prompts/codecompanion"
 
+local function agent_sources()
+  local cwd = vim.fn.getcwd()
+  local project_root = vim.fs.root(cwd, ".git") or cwd
+  local copilot_home = vim.fn.expand((vim.env.COPILOT_HOME or "~/.copilot") .. "/agents")
+  local claude_home = vim.fn.expand((vim.env.CLAUDE_CONFIG_DIR or "~/.claude") .. "/agents")
+
+  return {
+    {
+      label = "Copilot",
+      prefix = "copilot",
+      directories = {
+        project_root .. "/.github/agents",
+        project_root .. "/.copilot/agents",
+        copilot_home,
+      },
+    },
+    {
+      label = "Claude",
+      prefix = "claude",
+      directories = {
+        claude_home,
+        project_root .. "/.claude/agents",
+      },
+    },
+  }
+end
+
 local prompts = {
   {
     file = "cpp-conan.md",
@@ -34,6 +61,71 @@ local function read_file(path)
   return table.concat(lines, "\n")
 end
 
+local function agent_files(directory)
+  if vim.fn.isdirectory(directory) ~= 1 then
+    return {}
+  end
+
+  return vim.fn.globpath(directory, "**/*.md", false, true)
+end
+
+local function agent_id(path, directory, prefix)
+  local relative_path = path:sub(#directory + 2):gsub("\\", "/")
+  local id = relative_path:gsub("%.agent%.md$", ""):gsub("%.md$", ""):gsub("/", "--")
+
+  return (prefix .. "-" .. id):lower():gsub("[^%w_-]", "-"):gsub("%-+", "-")
+end
+
+-- Agent files become prompts; CodeCompanion's configured adapter and tools remain authoritative.
+local function add_agent_prompts(library)
+  local yaml = require("codecompanion.utils.yaml")
+
+  for _, source in ipairs(agent_sources()) do
+    for _, configured_directory in ipairs(source.directories) do
+      local directory = vim.fs.normalize(configured_directory)
+
+      for _, path in ipairs(agent_files(directory)) do
+        local content = read_file(path):gsub("\r\n", "\n")
+        local frontmatter, instructions = content:match("^%-%-%-\n(.-)\n%-%-%-[ \t]*\n?(.*)$")
+
+        if not frontmatter then
+          vim.notify("Skipping agent without YAML frontmatter: " .. path, vim.log.levels.WARN)
+        else
+          local ok, metadata = pcall(yaml.decode, frontmatter)
+          if not ok or type(metadata) ~= "table" then
+            vim.notify("Could not parse agent frontmatter: " .. path, vim.log.levels.WARN)
+          else
+            instructions = vim.trim(instructions)
+            local id = agent_id(path, directory, source.prefix)
+            local name = type(metadata.name) == "string" and vim.trim(metadata.name) or id
+            local description = type(metadata.description) == "string" and vim.trim(metadata.description)
+              or "Imported " .. source.label .. " agent instructions"
+
+            if instructions == "" then
+              vim.notify("Skipping agent with no instructions: " .. path, vim.log.levels.WARN)
+            else
+              library[source.label .. " agent: " .. id] = {
+                interaction = "chat",
+                description = description,
+                opts = {
+                  alias = id,
+                  is_slash_cmd = true,
+                },
+                prompts = {
+                  {
+                    role = "system",
+                    content = ("Follow the %s agent instructions:\n\n%s"):format(name, instructions),
+                  },
+                },
+              }
+            end
+          end
+        end
+      end
+    end
+  end
+end
+
 function M.load()
   local library = {}
 
@@ -41,10 +133,10 @@ function M.load()
     local path = prompt_dir .. "/" .. p.file
 
     library[p.title] = {
-      strategy = "chat",
+      interaction = "chat",
       description = p.description,
       opts = {
-        short_name = p.alias,
+        alias = p.alias,
         auto_submit = false,
       },
       prompts = {
@@ -81,8 +173,10 @@ Do not invent project facts.
       auto_submit = true,
       is_slash_cmd = true,
     },
+    skills = {
+      "knowledge-curator",
+    },
     tools = {
-      "agent_skills",
       "knowledge_base",
       "file_search",
       "grep_search",
@@ -93,10 +187,8 @@ Do not invent project facts.
       {
         role = "user",
         content = [[
-#{skill:knowledge-curator}
-
 Curate durable knowledge from the work completed in this conversation.
-Follow the loaded skill and use the knowledge_base tool for the archive.
+Read and follow the knowledge-curator skill, and use the knowledge_base tool for the archive.
 Do not load unrelated knowledge and do not write outside ~/.ai-knowledge.
 ]],
       },
@@ -127,6 +219,8 @@ Question: ]],
       },
     },
   }
+
+  add_agent_prompts(library)
 
   return library
 end

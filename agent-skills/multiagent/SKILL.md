@@ -1,6 +1,6 @@
 ---
 name: multiagent
-description: >
+description: >-
   Coordinate multiple coding agents using Herdr.
   Delegate implementation, testing, architecture
   and independent code review across Claude Code,
@@ -31,6 +31,23 @@ Reuse existing workers when possible.
 
 Start with one worker. Increase the number only
 when independent tasks justify parallel execution.
+
+## Headless agents
+
+When the user asks for a headless agent:
+
+- Do not use `herdr agent start`. It launches an
+  interactive agent process in a visible pane.
+- Do not create panes, tabs or workspaces for it.
+- Run a one-shot non-interactive command instead,
+  for example `codex exec "<prompt>"` or
+  `claude -p "<prompt>"`.
+- Pick the CLI using the agent selection rules.
+- Capture the command output as the result.
+- Say explicitly that Herdr agent management
+  (status, wait, read) does not apply.
+- If a pane was opened by mistake, close only the
+  pane you created.
 
 ## Roles
 

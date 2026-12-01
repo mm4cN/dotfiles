@@ -573,11 +573,11 @@ Do not treat the archive as automatic memory and do not load unrelated entries.
     end,
     success = function(self, stdout, meta)
       local output = vim.iter(stdout):flatten():join("\n")
-      meta.tools.chat:add_tool_output(self, output, "")
+      meta.tools.chat:add_tool_output(self, { content = output })
     end,
     error = function(self, stderr, meta)
       local output = vim.iter(stderr):flatten():join("\n")
-      meta.tools.chat:add_tool_output(self, output)
+      meta.tools.chat:add_tool_output(self, { content = output })
     end,
     rejected = function(self, meta)
       helpers.rejected(

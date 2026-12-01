@@ -243,6 +243,5 @@ in
   home.file.".config/wezterm".source = ./wezterm/.config/wezterm;
   home.file.".config/herdr/config.toml".source = ./herdr/.config/herdr/config.toml;
   home.file.".tmux.conf".source = ./tmux/.tmux.conf;
-  home.file.".local/share/nvim/agent-skills".source = ./agent-skills;
   home.sessionVariables.CLAUDE_CODE_CERT_STORE = "bundled,system";
 }
