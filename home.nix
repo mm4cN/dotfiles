@@ -38,13 +38,18 @@ in
   home.stateVersion = "25.05";
   home.enableNixpkgsReleaseCheck = false;
 
-    home.file.".npmrc".text = ''
+  home.file.".npmrc".text = ''
     prefix=${config.home.homeDirectory}/.local/npm
   '';
   home.sessionPath = [
     "${config.home.homeDirectory}/.local/npm/bin"
     "${config.home.homeDirectory}/.local/bin"
   ];
+  home.sessionVariables = {
+    CLAUDE_CODE_CERT_STORE = "bundled,system";
+    EDITOR="nvim";
+    VISUAL="nvim";
+  };
 
   programs.home-manager.enable = true;
 
@@ -229,6 +234,7 @@ in
 
     # Navigation
     zoxide
+    yazi
 
     # Measurements
     hyperfine
@@ -243,5 +249,4 @@ in
   home.file.".config/wezterm".source = ./wezterm/.config/wezterm;
   home.file.".config/herdr/config.toml".source = ./herdr/.config/herdr/config.toml;
   home.file.".tmux.conf".source = ./tmux/.tmux.conf;
-  home.sessionVariables.CLAUDE_CODE_CERT_STORE = "bundled,system";
 }
