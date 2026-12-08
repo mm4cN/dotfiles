@@ -24,7 +24,7 @@ return {
       lua_ls = {
         Lua = {
           diagnostics = { globals = { 'vim' } },
-          telementry = { enable = false },
+          telemetry = { enable = false },
           runtime = { version = "LuaJIT" },
           workspace = {
             checkThirdParty = false,
