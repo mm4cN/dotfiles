@@ -90,7 +90,6 @@ in
 
       plugins = [
         "git"
-        "sudo"
         "docker"
         "zsh-ssh"
       ];
