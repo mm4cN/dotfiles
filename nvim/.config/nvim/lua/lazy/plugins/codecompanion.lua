@@ -113,9 +113,24 @@ return {
 
               get_diagnostics = {},
 
+              dispatch_subagents = {
+                description = "Delegate tasks to specialized subagents",
+                path = "ai.codecompanion.tools.dispatch_subagents",
+                opts = {
+                  require_approval_before = true,
+                  require_cmd_approval = true,
+                  protect = true,
+                  judge = false,
+
+                  max_concurrent = 3,
+                  timeout = 600000,
+                },
+              },
+
               knowledge_base = {
-                description = "Read or save the opt-in knowledge archive. When answering from it, inspect the index first, "
-                  .. "read only relevant entries, name their paths, and do not search project files unless explicitly asked.",
+                description =
+                    "Read or save the opt-in knowledge archive. When answering from it, inspect the index first, "
+                    .. "read only relevant entries, name their paths, and do not search project files unless explicitly asked.",
                 path = "ai.codecompanion.tools.knowledge_base",
                 opts = {
                   root = "~/.ai-knowledge",
@@ -144,6 +159,7 @@ return {
                   "get_changed_files",
                   "get_diagnostics",
                   "run_command",
+                  "dispatch_subagents",
                 },
 
                 notify_on_approval = true,
@@ -266,10 +282,10 @@ return {
           },
 
           chat = {
-            intro_message = "󰚩 CodeCompanion ready. Press ? for spells.",
+            intro_message = "󰚩 CodeCompanion ready. Press ? for help.",
             separator = "─",
             show_settings = false,
-            show_token_count = true,
+            show_token_count = false,
             show_reasoning = true,
             fold_context = true,
 
